@@ -40,7 +40,7 @@
 
     .container {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -202,6 +202,12 @@
       color: var(--text-muted);
     }
 
+    .unk {
+      color: var(--text-muted);
+      text-decoration: underline dotted;
+      text-underline-offset: 4px;
+    }
+
     .output-actions {
       display: flex;
       justify-content: flex-end;
@@ -240,137 +246,48 @@
 
     <div class="card">
       <div class="lang-row">
-        <select id="sourceLang">
-          <option value="fr" selected>Français</option>
-          <option value="ro">Română</option>
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="it">Italiano</option>
-        </select>
-
-        <button id="swapBtn" class="swap-btn" title="Inversează limbile">⇄</button>
-
-        <select id="targetLang">
-          <option value="ro" selected>Română</option>
-          <option value="en">English</option>
-          <option value="fr">Français</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="it">Italiano</option>
-        </select>
+        <select id="src"></select>
+        <button id="swap" class="swap-btn" title="Inversează limbile">⇄</button>
+        <select id="tgt"></select>
       </div>
 
-      <textarea id="sourceText" maxlength="1000" placeholder="Scrie sau lipește textul..."></textarea>
+      <textarea id="in" maxlength="5000" placeholder="Scrie sau lipește textul..."></textarea>
 
       <div class="meta">
-        <span id="charCount">0 caractere</span>
-        <button id="clearBtn" class="clear-btn">Șterge</button>
+        <span id="cnt">0 caractere</span>
+        <button id="clear" class="clear-btn">Șterge</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="output-box">
-        <div id="outputText" class="output-text placeholder">Traducerea va apărea aici...</div>
+        <div id="out" class="output-text placeholder">Traducerea va apărea aici...</div>
         <div class="output-actions">
-          <button id="copyBtn" class="copy-btn">Copiază</button>
+          <button id="copy" class="copy-btn">Copiază</button>
         </div>
       </div>
     </div>
 
     <div class="footer">
-      41 de limbi prin MyMemory • Fără internet pentru română, engleză...
+      41 de limbi prin MyMemory • Dicționar offline (ro, en, fr, es)
     </div>
   </div>
 
   <script>
-    const sourceLang = document.getElementById('sourceLang');
-    const targetLang = document.getElementById('targetLang');
-    const swapBtn = document.getElementById('swapBtn');
-    const sourceText = document.getElementById('sourceText');
-    const outputText = document.getElementById('outputText');
-    const charCount = document.getElementById('charCount');
-    const clearBtn = document.getElementById('clearBtn');
-    const copyBtn = document.getElementById('copyBtn');
+    const L = ['ro', 'en', 'fr', 'es'];
+    const LANGS = {
+      ro: 'Română', en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch',
+      it: 'Italiano', pt: 'Português', nl: 'Nederlands', pl: 'Polski', cs: 'Čeština',
+      sk: 'Slovenčina', hu: 'Magyar', bg: 'Български', el: 'Ελληνικά', ru: 'Русский',
+      uk: 'Українська', sr: 'Српски', hr: 'Hrvatski', sl: 'Slovenščina', tr: 'Türkçe',
+      sv: 'Svenska', da: 'Dansk', nb: 'Norsk', fi: 'Suomi', et: 'Eesti',
+      lv: 'Latviešu', lt: 'Lietuvių', ar: 'العربية', he: 'עברית', fa: 'فارسی',
+      hi: 'हिन्दी', bn: 'বাংলা', th: 'ไทย', vi: 'Tiếng Việt', id: 'Bahasa Indonesia',
+      ms: 'Bahasa Melayu', ja: '日本語', ko: '한국어', 'zh-CN': '中文', sq: 'Shqip',
+      ca: 'Català'
+    };
 
-    let timer;
-
-    async function translate() {
-      const q = sourceText.value.trim();
-      if (!q) {
-        outputText.textContent = 'Traducerea va apărea aici...';
-        outputText.classList.add('placeholder');
-        return;
-      }
-
-      if (sourceLang.value === targetLang.value) {
-        outputText.textContent = q;
-        outputText.classList.remove('placeholder');
-        return;
-      }
-
-      outputText.textContent = 'Se traduce...';
-      outputText.classList.add('placeholder');
-
-      try {
-        const res = await fetch(
-          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sourceLang.value}|${targetLang.value}`
-        );
-        const data = await res.json();
-        const translated = data?.responseData?.translatedText;
-        if (translated) {
-          outputText.textContent = translated;
-          outputText.classList.remove('placeholder');
-        } else {
-          outputText.textContent = 'Nu s-a putut traduce.';
-        }
-      } catch {
-        outputText.textContent = 'Eroare de rețea.';
-      }
-    }
-
-    sourceText.addEventListener('input', () => {
-      charCount.textContent = `${sourceText.value.length} caractere`;
-      clearTimeout(timer);
-      timer = setTimeout(translate, 400);
-    });
-
-    sourceLang.addEventListener('change', translate);
-    targetLang.addEventListener('change', translate);
-
-    swapBtn.addEventListener('click', () => {
-      const tmp = sourceLang.value;
-      sourceLang.value = targetLang.value;
-      targetLang.value = tmp;
-      if (!outputText.classList.contains('placeholder')) {
-        sourceText.value = outputText.textContent;
-        charCount.textContent = `${sourceText.value.length} caractere`;
-        translate();
-      }
-    });
-
-    clearBtn.addEventListener('click', () => {
-      sourceText.value = '';
-      charCount.textContent = '0 caractere';
-      outputText.textContent = 'Traducerea va apărea aici...';
-      outputText.classList.add('placeholder');
-    });
-
-    copyBtn.addEventListener('click', () => {
-      if (outputText.classList.contains('placeholder')) return;
-      navigator.clipboard.writeText(outputText.textContent);
-      copyBtn.textContent = 'Copiat!';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copiază';
-      }, 1500);
-    });
-  </script>
-</body>
-</html>
-<script>
-const L=['ro','en','fr','es'];
-const LANGS={ro:'Română',en:'English',fr:'Français',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',cs:'Čeština',sk:'Slovenčina',hu:'Magyar',bg:'Български',el:'Ελληνικά',ru:'Русский',uk:'Українська',sr:'Српски',hr:'Hrvatski',sl:'Slovenščina',tr:'Türkçe',sv:'Svenska',da:'Dansk',nb:'Norsk',fi:'Suomi',et:'Eesti',lv:'Latviešu',lt:'Lietuvių',ar:'العربية',he:'עברית',fa:'فارسی',hi:'हिन्दी',bn:'বাংলা',th:'ไทย',vi:'Tiếng Việt',id:'Bahasa Indonesia',ms:'Bahasa Melayu',ja:'日本語',ko:'한국어','zh-CN':'中文',sq:'Shqip',ca:'Català'};
-const DATA=`bună ziua|good morning|bonjour|buenos días
+    const DATA = `bună ziua|good morning|bonjour|buenos días
 bună seara|good evening|bonsoir|buenas tardes
 noapte bună|good night|bonne nuit|buenas noches
 la revedere|goodbye|au revoir|adiós
@@ -734,138 +651,8 @@ opțiuni|options|options|opciones
 setări|settings|paramètres|ajustes
 ieșire|exit|sortie|salida
 start|start|démarrer|iniciar
-stop|stop|arrêter|detenerantrenor|coach|entraîneur|entrenador
-antrenament|training|entraînement|entrenamiento
-meci|match|match|partido
-gol|goal|but|gol
-minge|ball|ballon|pelota
-stadion|stadium|stade|estadio
-arbitru|referee|arbitre|árbitro
-portar|goalkeeper|gardien|portero
-atacant|forward|attaquant|delantero
-apărător|defender|défenseur|defensor
-scor|score|score|marcador
-egalitate|draw|match nul|empate
-înfrângere|defeat|défaite|derrota
-turneu|tournament|tournoi|torneo
-medalie|medal|médaille|medalla
-cupă|cup|coupe|copa
-record|record|record|récord
-înot|swimming|natation|natación
-alergare|running|course à pied|carrera
-ciclism|cycling|cyclisme|ciclismo
-tenis|tennis|tennis|tenis
-baschet|basketball|basket-ball|baloncesto
-rugby|rugby|rugby|rugby
-handbal|handball|handball|balonmano
-volei|volleyball|volley-ball|voleibol
-box|boxing|boxe|boxeo
-schi|skiing|ski|esquí
-patinaj|skating|patinage|patinaje
-golf|golf|golf|golf
-gimnastică|gymnastics|gymnastique|gimnasia
-yoga|yoga|yoga|yoga
-sală de sport|gym|salle de sport|gimnasio
-piscină|swimming pool|piscine|piscina
-teren|field|terrain|campo
-rachetă|racket|raquette|raqueta
-cască|helmet|casque|casco
-alpinism|climbing|escalade|escalada
-drumeție|hiking|randonnée|senderismo
-pescuit|fishing|pêche|pesca
-echipament|equipment|équipement|equipo
-încălzire|warm-up|échauffement|calentamiento
-forță|strength|force|fuerza
-rezistență|endurance|endurance|resistencia
-greutate|weight|poids|peso
-mușchi|muscle|muscle|músculo
-competiție|competition|compétition|competición
-fan|fan|fan|aficionado
-spectator|spectator|spectateur|espectador
-clasament|ranking|classement|clasificación
-finală|final|finale|final
-semifinală|semifinal|demi-finale|semifinal
-prima parte|first half|première mi-temps|primera parte
-pauză|break|pause|descanso
-prelungiri|extra time|prolongations|prórroga
-penalty|penalty|penalty|penalti
-ofsaid|offside|hors-jeu|fuera de juego
-cartonaș galben|yellow card|carton jaune|tarjeta amarilla
-cartonaș roșu|red card|carton rouge|tarjeta roja
-pas|pass|passe|pase
-șut|shot|tir|tiro
-săritură|jump|saut|salto
-aruncare|throw|lancer|lanzamiento
-lovitură|hit|coup|golpe
-defensivă|defense|défense|defensa
-atac|attack|attaque|ataque
-strategie|strategy|stratégie|estrategia
-hobby|hobby|passe-temps|pasatiempo
-pasiune|passion|passion|pasión
-desen|drawing|dessin|dibujo
-pictură|painting|peinture|pintura
-fotografie|photography|photographie|fotografía
-călătorii|travels|voyages|viajes
-lectură|reading|lecture|lectura
-grădinărit|gardening|jardinage|jardinería
-colecție|collection|collection|colección
-joc de societate|board game|jeu de société|juego de mesa
-șah|chess|échecs|ajedrez
-cărți de joc|playing cards|cartes à jouer|cartas
-puzzle|puzzle|puzzle|rompecabezas
-concert|concert|concert|concierto
-teatru|theater|théâtre|teatro
-cinema|cinema|cinéma|cine
-dans|dance|danse|baile
-chitară|guitar|guitare|guitarra
-pian|piano|piano|piano
-vioară|violin|violon|violín
-cântec|song|chanson|canción
-cântăreț|singer|chanteur|cantante
-trupă|band|groupe|grupo
-album|album|album|álbum
-festival|festival|festival|festival
-petrecere|party|fête|fiesta
-invitat|guest|invité|invitado
-cadou|gift|cadeau|regalo
-aniversare|anniversary|anniversaire|aniversario
-nuntă|wedding|mariage|boda
-Crăciun|Christmas|Noël|Navidad
-Paște|Easter|Pâques|Pascua
-Anul Nou|New Year|Nouvel An|Año Nuevo
-timp liber|free time|temps libre|tiempo libre
-weekend|weekend|week-end|fin de semana
-excursie|excursion|excursion|excursión
-tabără|camp|camp|campamento
-cort|tent|tente|tienda de campaña
-rucsac|backpack|sac à dos|mochila
-foc de tabără|campfire|feu de camp|hoguera
-lanternă|flashlight|lampe de poche|linterna
-busolă|compass|boussole|brújula
-potecă|trail|sentier|sendero
-vârf|peak|sommet|cima
-vale|valley|vallée|valle
-cascadă|waterfall|cascade|cascada
-peșteră|cave|grotte|cueva
-deșert|desert|désert|desierto
-vulcan|volcano|volcan|volcán
-ocean|ocean|océan|océano
-consolă|console|console|consola
-controler|controller|manette|mando
-campanie|campaign|campagne|campaña
-misiune|mission|mission|misión
-personaj|character|personnage|personaje
-armă|weapon|arme|arma
-scor mare|high score|meilleur score|puntuación máxima
-salvează|save|sauvegarder|guardar
-încarcă|load|charger|cargar
-joc nou|new game|nouvelle partie|nueva partida
-continuă|continue|continuer|continuar
-opțiuni|options|options|opciones
-setări|settings|paramètres|ajustes
-ieșire|exit|sortie|salida
-start|start|démarrer|iniciar
-stop|stop|arrêter|detenerclasă|class|classe|clase
+stop|stop|arrêter|detener
+clasă|class|classe|clase
 lecție|lesson|leçon|lección
 temă|homework|devoirs|deberes
 examen|exam|examen|examen
@@ -1002,7 +789,8 @@ când începe|when does it start|quand ça commence|cuándo empieza
 avem o întâlnire|we have a meeting|nous avons une réunion|tenemos una reunión
 trimite-mi un e-mail|send me an email|envoie-moi un e-mail|envíame un correo
 sun-mă mai târziu|call me later|rappelle-moi plus tard|llámame más tarde
-mulțumesc pentru ajutor|thanks for the help|merci pour l'aide|gracias por la ayudalingură|spoon|cuillère|cuchara
+mulțumesc pentru ajutor|thanks for the help|merci pour l'aide|gracias por la ayuda
+lingură|spoon|cuillère|cuchara
 furculiță|fork|fourchette|tenedor
 cuțit|knife|couteau|cuchillo
 farfurie|plate|assiette|plato
@@ -1040,7 +828,7 @@ burger|burger|hamburger|hamburguesa
 cartofi prăjiți|french fries|frites|patatas fritas
 omletă|omelette|omelette|tortilla
 ouă fierte|boiled eggs|œufs durs|huevos cocidos
-ouă prăjite|fried eggs|œufs au plat|huevos fritos
+ouă prăjiite|fried eggs|œufs au plat|huevos fritos
 cereale|cereal|céréales|cereales
 iaurt|yogurt|yaourt|yogur
 smântână|sour cream|crème fraîche|nata agria
@@ -1129,7 +917,8 @@ este foarte bun|it's very good|c'est très bon|está muy bueno
 mai vreau puțin|I want a little more|j'en veux encore un peu|quiero un poco más
 sunt vegetarian|I'm vegetarian|je suis végétarien|soy vegetariano
 nu mănânc carne|I don't eat meat|je ne mange pas de viande|no como carne
-sunt alergic la nuci|I'm allergic to nuts|je suis allergique aux noix|soy alérgico a las nuecesautomobil|automobile|automobile|automóvil
+sunt alergic la nuci|I'm allergic to nuts|je suis allergique aux noix|soy alérgico a las nueces
+automobil|automobile|automobile|automóvil
 șasiu|chassis|châssis|chasis
 frână|brake|frein|freno
 accelerator|accelerator|accélérateur|acelerador
@@ -1286,88 +1075,236 @@ mașina s-a stricat|the car broke down|la voiture est en panne|el coche se averi
 am nevoie de un mecanic|I need a mechanic|j'ai besoin d'un mécanicien|necesito un mecánico
 plinul vă rog|fill it up please|le plein s'il vous plaît|lleno por favor
 care e limita de viteză|what is the speed limit|quelle est la limite de vitesse|cuál es el límite de velocidad`;
-const norm=s=>s.toLowerCase().replace(/’/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ROWS=DATA.split('\n').map(l=>l.split('|'));
-const IDX={};
-L.forEach((lg,i)=>{IDX[lg]=new Map();ROWS.forEach(r=>{const k=norm(r[i]);if(!IDX[lg].has(k))IDX[lg].set(k,r)})});
-const MAXN=5;
-function tr(text,src,tgt){
-  const toks=text.match(/[\p{L}'’-]+|\s+|[^\s\p{L}]/gu)||[];
-  const out=[];let i=0;
-  const si=L.indexOf(src),ti=L.indexOf(tgt);
-  while(i<toks.length){
-    const t=toks[i];
-    if(!/^[\p{L}]/u.test(t)){out.push({t});i++;continue}
-    let done=false;
-    for(let n=MAXN;n>=1&&!done;n--){
-      const parts=[];let j=i,ok=true;
-      for(let c=0;c<n;c++){
-        if(j>=toks.length||!/^[\p{L}]/u.test(toks[j])){ok=false;break}
-        parts.push(toks[j]);j++;
-        if(c<n-1){if(toks[j]===' ')j++;else{ok=false;break}}
+
+    const $ = id => document.getElementById(id);
+    const srcSelect = $('src');
+    const tgtSelect = $('tgt');
+    const swapBtn = $('swap');
+    const inArea = $('in');
+    const outBox = $('out');
+    const cntLabel = $('cnt');
+    const clearBtn = $('clear');
+    const copyBtn = $('copy');
+
+    for (const [code, name] of Object.entries(LANGS)) {
+      srcSelect.add(new Option(name, code));
+      tgtSelect.add(new Option(name, code));
+    }
+    srcSelect.value = 'fr';
+    tgtSelect.value = 'ro';
+
+    const PLACEHOLDER = 'Traducerea va apărea aici...';
+    const MAX_CHUNK = 450;
+    let timer = 0;
+    let seq = 0;
+
+    // Index dicționar offline (ro, en, fr, es)
+    const norm = s => s.toLowerCase().replace(/’/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const ROWS = DATA.split('\n').map(l => l.split('|')).filter(r => r.length === 4);
+    const IDX = {};
+    L.forEach((lg, i) => {
+      IDX[lg] = new Map();
+      ROWS.forEach(r => {
+        const k = norm(r[i]);
+        if (!IDX[lg].has(k)) IDX[lg].set(k, r);
+      });
+    });
+
+    const MAXN = 5;
+    function trOffline(text, src, tgt) {
+      const toks = text.match(/[\p{L}'’-]+|\s+|[^\s\p{L}]/gu) || [];
+      const out = [];
+      let i = 0;
+      const ti = L.indexOf(tgt);
+      while (i < toks.length) {
+        const t = toks[i];
+        if (!/^[\p{L}]/u.test(t)) {
+          out.push({ t });
+          i++;
+          continue;
+        }
+        let done = false;
+        for (let n = MAXN; n >= 1 && !done; n--) {
+          const parts = [];
+          let j = i, ok = true;
+          for (let c = 0; c < n; c++) {
+            if (j >= toks.length || !/^[\p{L}]/u.test(toks[j])) { ok = false; break; }
+            parts.push(toks[j]);
+            j++;
+            if (c < n - 1) {
+              if (toks[j] === ' ') j++;
+              else { ok = false; break; }
+            }
+          }
+          if (!ok) continue;
+          const row = IDX[src].get(norm(parts.join(' ')));
+          if (row) {
+            let w = src === tgt ? parts.join(' ') : row[ti];
+            if (parts[0][0] !== parts[0][0].toLowerCase()) {
+              w = w[0].toUpperCase() + w.slice(1);
+            }
+            out.push({ t: w });
+            i = j;
+            done = true;
+          }
+        }
+        if (!done) {
+          out.push({ t, u: 1 });
+          i++;
+        }
       }
-      if(!ok)continue;
-      const row=IDX[src].get(norm(parts.join(' ')));
-      if(row){
-        let w=src===tgt?parts.join(' '):row[ti];
-        if(parts[0][0]!==parts[0][0].toLowerCase())w=w[0].toUpperCase()+w.slice(1);
-        out.push({t:w});i=j;done=true;
+      return out;
+    }
+
+    function translateOffline(text, src, tgt) {
+      if (src === tgt || src === 'ro' || tgt === 'ro') return trOffline(text, src, tgt);
+      const mid = trOffline(text, src, 'ro');
+      return trOffline(mid.map(x => x.t).join(''), 'ro', tgt);
+    }
+
+    function showPlaceholder(text) {
+      outBox.textContent = text;
+      outBox.classList.add('placeholder');
+    }
+
+    function showResult(text) {
+      outBox.textContent = text;
+      outBox.classList.remove('placeholder');
+    }
+
+    function showDict(text, src, tgt) {
+      outBox.textContent = '';
+      outBox.classList.remove('placeholder');
+      translateOffline(text, src, tgt).forEach(p => {
+        if (p.u) {
+          const span = document.createElement('span');
+          span.className = 'unk';
+          span.textContent = p.t;
+          outBox.appendChild(span);
+        } else {
+          outBox.appendChild(document.createTextNode(p.t));
+        }
+      });
+    }
+
+    function splitIntoChunks(text) {
+      const sentences = text.match(/[^.!?\n]+[.!?\n]*/g) || [text];
+      const chunks = [];
+      let current = '';
+      for (let s of sentences) {
+        while (s.length > MAX_CHUNK) {
+          let cut = s.lastIndexOf(' ', MAX_CHUNK);
+          if (cut < 1) cut = MAX_CHUNK;
+          if (current) { chunks.push(current); current = ''; }
+          chunks.push(s.slice(0, cut));
+          s = s.slice(cut);
+        }
+        if ((current + s).length > MAX_CHUNK) {
+          if (current) chunks.push(current);
+          current = s;
+        } else {
+          current += s;
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks.map(c => c.trim()).filter(Boolean);
+    }
+
+    async function translateChunk(q, src, tgt) {
+      const url = 'https://api.mymemory.translated.net/get?q=' +
+        encodeURIComponent(q) + '&langpair=' + src + '|' + tgt;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (Number(data.responseStatus) !== 200) {
+        const err = new Error(data.responseDetails || 'api');
+        err.status = Number(data.responseStatus);
+        throw err;
+      }
+      return data.responseData.translatedText;
+    }
+
+    async function run() {
+      const q = inArea.value.trim();
+      const src = srcSelect.value;
+      const tgt = tgtSelect.value;
+      const my = ++seq;
+
+      if (!q) {
+        showPlaceholder(PLACEHOLDER);
+        return;
+      }
+
+      if (src === tgt) {
+        showResult(q);
+        return;
+      }
+
+      showPlaceholder('Se traduce...');
+
+      try {
+        const parts = await Promise.all(
+          splitIntoChunks(q).map(c => translateChunk(c, src, tgt))
+        );
+        if (my !== seq) return;
+        showResult(parts.join(' '));
+      } catch (e) {
+        if (my !== seq) return;
+        if (L.includes(src) && L.includes(tgt)) {
+          showDict(q, src, tgt);
+        } else if (e.status === 429) {
+          showPlaceholder('Ai depășit limita zilnică a serviciului. Încearcă mâine.');
+        } else {
+          showPlaceholder('Eroare de rețea. Verifică conexiunea la internet.');
+        }
       }
     }
-    if(!done){out.push({t:t,u:1});i++}
-  }
-  return out;
-}
-function translate(text,src,tgt){
-  if(src===tgt||src==='ro'||tgt==='ro')return tr(text,src,tgt);
-  const mid=tr(text,src,'ro');
-  return tr(mid.map(x=>x.t).join(''),'ro',tgt).map((x,k)=>x);
-}
-const $=id=>document.getElementById(id);
-const codes=Object.keys(LANGS);
-[$('src'),$('tgt')].forEach((s,k)=>{codes.forEach(c=>s.add(new Option(LANGS[c],c)));s.value=k?'fr':'ro'});
-let seq=0,timer=0;
-async function api(text,src,tgt){
-  const sentences=text.match(/[^.!?\n]+[.!?\n]*/g)||[text];
-  const res=await Promise.all(sentences.map(async s=>{
-    if(!s.trim())return s;
-    const u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(s.trim())+'&langpair='+src+'|'+tgt;
-    const j=await (await fetch(u)).json();
-    if(j.responseStatus!==200)throw new Error('api');
-    return j.responseData.translatedText;
-  }));
-  return res.join(' ');
-}
-function showDict(text,src,tgt){
-  const o=$('out');o.textContent='';
-  translate(text,src,tgt).forEach(p=>{
-    if(p.u){const s=document.createElement('span');s.className='unk';s.textContent=p.t;o.appendChild(s)}
-    else o.appendChild(document.createTextNode(p.t));
-  });
-}
-async function run(){
-  const text=$('in').value.trim(),src=$('src').value,tgt=$('tgt').value,my=++seq,o=$('out');
-  if(!text){o.textContent='';return}
-  if(src===tgt){o.textContent=text;return}
-  o.textContent='…';
-  try{const r=await api(text,src,tgt);if(my===seq)o.textContent=r}
-  catch(e){
-    if(my!==seq)return;
-    if(L.includes(src)&&L.includes(tgt))showDict(text,src,tgt);
-    else o.textContent='Eroare: nu pot contacta serviciul de traducere (internet sau limită zilnică).';
-  }
-}
-const later=()=>{clearTimeout(timer);timer=setTimeout(run,500)};
-$('swap').onclick=()=>{const a=$('src').value;$('src').value=$('tgt').value;$('tgt').value=a;run()};
-$('in').addEventListener('input',later);
-$('src').addEventListener('change',run);
-$('tgt').addEventListener('change',run);
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copiat ✓';setTimeout(()=>$('copy').textContent='Copiază',1200)}catch(e){}};
-const upd=()=>{$('cnt').textContent=$('in').value.length+' caractere'};
-$('in').addEventListener('input',upd);
-$('clear').onclick=()=>{$('in').value='';$('in').focus();upd();run()};
-upd();
-run();
-</script>
+
+    function upd() {
+      cntLabel.textContent = inArea.value.length + ' caractere';
+    }
+
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, 450);
+    };
+
+    inArea.addEventListener('input', () => {
+      upd();
+      later();
+    });
+
+    srcSelect.addEventListener('change', run);
+    tgtSelect.addEventListener('change', run);
+
+    swapBtn.addEventListener('click', () => {
+      const tmp = srcSelect.value;
+      srcSelect.value = tgtSelect.value;
+      tgtSelect.value = tmp;
+      if (!outBox.classList.contains('placeholder')) {
+        inArea.value = outBox.textContent;
+        upd();
+      }
+      run();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inArea.value = '';
+      upd();
+      seq++;
+      showPlaceholder(PLACEHOLDER);
+      inArea.focus();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (outBox.classList.contains('placeholder')) return;
+      try {
+        await navigator.clipboard.writeText(outBox.textContent);
+        copyBtn.textContent = 'Copiat!';
+        setTimeout(() => { copyBtn.textContent = 'Copiază'; }, 1500);
+      } catch (e) {}
+    });
+
+    upd();
+  </script>
 </body>
 </html>
