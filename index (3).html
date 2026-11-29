@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traducător multilingv</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--card:#fff;--bd:#d8d5cc;--ac:#2a5bd7;--mut:#6b6a64;--unk:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--fg:#eeece6;--card:#222226;--bd:#3a3a40;--ac:#7fa2ff;--mut:#9a98a0;--unk:#ff8a80}}
+:root[data-theme="dark"]{--bg:#17171a;--fg:#eeece6;--card:#222226;--bd:#3a3a40;--ac:#7fa2ff;--mut:#9a98a0;--unk:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px}
+h1{font-size:1.3rem;margin:0 0 14px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;flex:1}
+button{flex:0 0 auto;cursor:pointer}
+textarea,#out{width:100%;box-sizing:border-box;min-height:130px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+#out{margin-top:12px;white-space:pre-wrap}
+.unk{color:var(--unk);text-decoration:underline dotted}
+p{color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Traducător multilingv</h1>
+<div class="bar">
+<select id="src"></select>
+<button id="swap" title="Inversează">⇄</button>
+<select id="tgt"></select>
+</div>
+<textarea id="in" placeholder="Scrie aici…">Bună ziua, mă numesc Stefan. Îmi place jocuri video și curse auto.</textarea>
+<div id="out"></div>
+<p>41 de limbi prin serviciul online MyMemory. Fără internet, pentru română, engleză, franceză și spaniolă se folosește dicționarul local; cuvintele necunoscute apar cu roșu.</p>
+</main>
+<script>
+const L=['ro','en','fr','es'];
+const LANGS={ro:'Română',en:'English',fr:'Français',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',cs:'Čeština',sk:'Slovenčina',hu:'Magyar',bg:'Български',el:'Ελληνικά',ru:'Русский',uk:'Українська',sr:'Српски',hr:'Hrvatski',sl:'Slovenščina',tr:'Türkçe',sv:'Svenska',da:'Dansk',nb:'Norsk',fi:'Suomi',et:'Eesti',lv:'Latviešu',lt:'Lietuvių',ar:'العربية',he:'עברית',fa:'فارسی',hi:'हिन्दी',bn:'বাংলা',th:'ไทย',vi:'Tiếng Việt',id:'Bahasa Indonesia',ms:'Bahasa Melayu',ja:'日本語',ko:'한국어','zh-CN':'中文',sq:'Shqip',ca:'Català'};
+const DATA=`bună ziua|good morning|bonjour|buenos días
+bună seara|good evening|bonsoir|buenas tardes
+noapte bună|good night|bonne nuit|buenas noches
+la revedere|goodbye|au revoir|adiós
+salut|hi|salut|hola
+mulțumesc mult|thank you very much|merci beaucoup|muchas gracias
+mulțumesc|thank you|merci|gracias
+te rog|please|s'il te plaît|por favor
+cu plăcere|you're welcome|de rien|de nada
+scuze|sorry|désolé|lo siento
+da|yes|oui|sí
+nu înțeleg|I don't understand|je ne comprends pas|no entiendo
+nu|no|non|no
+ce faci|how are you|comment vas-tu|cómo estás
+cum te cheamă|what is your name|comment tu t'appelles|cómo te llamas
+mă numesc|my name is|je m'appelle|me llamo
+unde este|where is|où est|dónde está
+cât costează|how much does it cost|combien ça coûte|cuánto cuesta
+vorbești engleză|do you speak English|parles-tu anglais|hablas inglés
+îmi place|I like|j'aime|me gusta
+mi-e foame|I'm hungry|j'ai faim|tengo hambre
+jocuri video|video games|jeux vidéo|videojuegos
+curse auto|car racing|courses automobiles|carreras de coches
+ajutor|help|aide|ayuda
+bine|well|bien|bien
+rău|bad|mal|mal
+eu|I|je|yo
+tu|you|tu|tú
+el|he|il|él
+ea|she|elle|ella
+noi|we|nous|nosotros
+voi|you all|vous|vosotros
+ei|they|ils|ellos
+sunt|am|suis|soy
+este|is|est|es
+ești|are|es|eres
+suntem|are|sommes|somos
+am|have|ai|tengo
+ai|have|as|tienes
+are|has|a|tiene
+vreau|want|veux|quiero
+pot|can|peux|puedo
+știu|know|sais|sé
+iubesc|love|aime|amo
+mănânc|eat|mange|como
+beau|drink|bois|bebo
+merg|go|vais|voy
+văd|see|vois|veo
+vorbesc|speak|parle|hablo
+și|and|et|y
+sau|or|ou|o
+dar|but|mais|pero
+cu|with|avec|con
+fără|without|sans|sin
+pentru|for|pour|para
+în|in|dans|en
+la|at|à|a
+de|of|de|de
+un|a|un|un
+o|a|une|una
+casă|house|maison|casa
+mașină|car|voiture|coche
+carte|book|livre|libro
+apă|water|eau|agua
+pâine|bread|pain|pan
+lapte|milk|lait|leche
+cafea|coffee|café|café
+ceai|tea|thé|té
+mâncare|food|nourriture|comida
+prieten|friend|ami|amigo
+familie|family|famille|familia
+copil|child|enfant|niño
+om|man|homme|hombre
+femeie|woman|femme|mujer
+noapte|night|nuit|noche
+zi|day|jour|día
+timp|time|temps|tiempo
+an|year|an|año
+lună|month|mois|mes
+săptămână|week|semaine|semana
+azi|today|aujourd'hui|hoy
+mâine|tomorrow|demain|mañana
+ieri|yesterday|hier|ayer
+acum|now|maintenant|ahora
+aici|here|ici|aquí
+acolo|there|là|allí
+mare|big|grand|grande
+mic|small|petit|pequeño
+frumos|beautiful|beau|hermoso
+bun|good|bon|bueno
+nou|new|nouveau|nuevo
+vechi|old|vieux|viejo
+rapid|fast|rapide|rápido
+fericit|happy|heureux|feliz
+trist|sad|triste|triste
+școală|school|école|escuela
+oraș|city|ville|ciudad
+țară|country|pays|país
+lume|world|monde|mundo
+viață|life|vie|vida
+dragoste|love|amour|amor
+muncă|work|travail|trabajo
+bani|money|argent|dinero
+zero|zero|zéro|cero
+unu|one|un|uno
+doi|two|deux|dos
+trei|three|trois|tres
+patru|four|quatre|cuatro
+cinci|five|cinq|cinco
+șase|six|six|seis
+șapte|seven|sept|siete
+opt|eight|huit|ocho
+nouă|nine|neuf|nueve
+zece|ten|dix|diez
+luni|Monday|lundi|lunes
+marți|Tuesday|mardi|martes
+miercuri|Wednesday|mercredi|miércoles
+joi|Thursday|jeudi|jueves
+vineri|Friday|vendredi|viernes
+sâmbătă|Saturday|samedi|sábado
+duminică|Sunday|dimanche|domingo
+ianuarie|January|janvier|enero
+februarie|February|février|febrero
+martie|March|mars|marzo
+aprilie|April|avril|abril
+mai|May|mai|mayo
+iunie|June|juin|junio
+iulie|July|juillet|julio
+august|August|août|agosto
+septembrie|September|septembre|septiembre
+octombrie|October|octobre|octubre
+noiembrie|November|novembre|noviembre
+decembrie|December|décembre|diciembre
+roșu|red|rouge|rojo
+albastru|blue|bleu|azul
+verde|green|vert|verde
+galben|yellow|jaune|amarillo
+negru|black|noir|negro
+alb|white|blanc|blanco
+mamă|mother|mère|madre
+tată|father|père|padre
+frate|brother|frère|hermano
+soră|sister|sœur|hermana
+fată|girl|fille|chica
+băiat|boy|garçon|chico
+prieteni|friends|amis|amigos
+oameni|people|gens|gente
+fac|do|fais|hago
+spun|say|dis|digo
+dau|give|donne|doy
+iau|take|prends|tomo
+vin|come|viens|vengo
+citesc|read|lis|leo
+scriu|write|écris|escribo
+înțeleg|understand|comprends|entiendo
+cred|believe|crois|creo
+lucrez|work|travaille|trabajo
+joc|play|joue|juego
+conduc|drive|conduis|conduzco
+cumpăr|buy|achète|compro
+caut|search|cherche|busco
+învăț|learn|apprends|aprendo
+dorm|sleep|dors|duermo
+alerg|run|cours|corro
+am nevoie|I need|j'ai besoin|necesito
+trebuie|must|doit|debe
+lung|long|long|largo
+scurt|short|court|corto
+cald|hot|chaud|caliente
+rece|cold|froid|frío
+scump|expensive|cher|caro
+ieftin|cheap|bon marché|barato
+ușor|easy|facile|fácil
+greu|difficult|difficile|difícil
+important|important|important|importante
+liber|free|libre|libre
+obosit|tired|fatigué|cansado
+puternic|strong|fort|fuerte
+munte|mountain|montagne|montaña
+soare|sun|soleil|sol
+ploaie|rain|pluie|lluvia
+câine|dog|chien|perro
+pisică|cat|chat|gato
+masă|table|table|mesa
+ușă|door|porte|puerta
+cameră|room|chambre|habitación
+stradă|street|rue|calle
+tren|train|train|tren
+avion|plane|avion|avión
+aeroport|airport|aéroport|aeropuerto
+hotel|hotel|hôtel|hotel
+restaurant|restaurant|restaurant|restaurante
+telefon|phone|téléphone|teléfono
+calculator|computer|ordinateur|ordenador
+muzică|music|musique|música
+film|movie|film|película
+fotbal|football|football|fútbol
+nume|name|nom|nombre
+întrebare|question|question|pregunta
+răspuns|answer|réponse|respuesta
+problemă|problem|problème|problema
+bere|beer|bière|cerveza
+sare|salt|sel|sal
+micul dejun|breakfast|petit déjeuner|desayuno
+cină|dinner|dîner|cena
+bun venit|welcome|bienvenue|bienvenido
+noroc|good luck|bonne chance|buena suerte
+la mulți ani|happy birthday|joyeux anniversaire|feliz cumpleaños
+poate|maybe|peut-être|quizás
+niciodată|never|jamais|nunca
+întotdeauna|always|toujours|siempre
+foarte|very|très|muy
+mult|much|beaucoup|mucho
+puțin|little|peu|poco
+nimic|nothing|rien|nada
+ceva|something|quelque chose|algo
+cine|who|qui|quién
+ce|what|que|qué
+când|when|quand|cuándo
+unde|where|où|dónde
+de ce|why|pourquoi|por qué
+cum|how|comment|cómo
+nu știu|I don't know|je ne sais pas|no sé
+nu pot|I can't|je ne peux pas|no puedo
+sunt de acord|I agree|je suis d'accord|estoy de acuerdo
+îmi pare rău|I'm very sorry|je suis vraiment désolé|lo siento mucho
+fără probleme|no problem|pas de problème|sin problema
+pe|on|sur|sobre
+între|between|entre|entre
+după|after|après|después
+înainte|before|avant|antes
+dacă|if|si|si
+pentru că|because|parce que|porque`;
+const norm=s=>s.toLowerCase().replace(/’/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ROWS=DATA.split('\n').map(l=>l.split('|'));
+const IDX={};
+L.forEach((lg,i)=>{IDX[lg]=new Map();ROWS.forEach(r=>{const k=norm(r[i]);if(!IDX[lg].has(k))IDX[lg].set(k,r)})});
+const MAXN=5;
+function tr(text,src,tgt){
+  const toks=text.match(/[\p{L}'’-]+|\s+|[^\s\p{L}]/gu)||[];
+  const out=[];let i=0;
+  const si=L.indexOf(src),ti=L.indexOf(tgt);
+  while(i<toks.length){
+    const t=toks[i];
+    if(!/^[\p{L}]/u.test(t)){out.push({t});i++;continue}
+    let done=false;
+    for(let n=MAXN;n>=1&&!done;n--){
+      const parts=[];let j=i,ok=true;
+      for(let c=0;c<n;c++){
+        if(j>=toks.length||!/^[\p{L}]/u.test(toks[j])){ok=false;break}
+        parts.push(toks[j]);j++;
+        if(c<n-1){if(toks[j]===' ')j++;else{ok=false;break}}
+      }
+      if(!ok)continue;
+      const row=IDX[src].get(norm(parts.join(' ')));
+      if(row){
+        let w=src===tgt?parts.join(' '):row[ti];
+        if(parts[0][0]!==parts[0][0].toLowerCase())w=w[0].toUpperCase()+w.slice(1);
+        out.push({t:w});i=j;done=true;
+      }
+    }
+    if(!done){out.push({t:t,u:1});i++}
+  }
+  return out;
+}
+function translate(text,src,tgt){
+  if(src===tgt||src==='ro'||tgt==='ro')return tr(text,src,tgt);
+  const mid=tr(text,src,'ro');
+  return tr(mid.map(x=>x.t).join(''),'ro',tgt).map((x,k)=>x);
+}
+const $=id=>document.getElementById(id);
+const codes=Object.keys(LANGS);
+[$('src'),$('tgt')].forEach((s,k)=>{codes.forEach(c=>s.add(new Option(LANGS[c],c)));s.value=k?'fr':'ro'});
+let seq=0,timer=0;
+async function api(text,src,tgt){
+  const sentences=text.match(/[^.!?\n]+[.!?\n]*/g)||[text];
+  const res=await Promise.all(sentences.map(async s=>{
+    if(!s.trim())return s;
+    const u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(s.trim())+'&langpair='+src+'|'+tgt;
+    const j=await (await fetch(u)).json();
+    if(j.responseStatus!==200)throw new Error('api');
+    return j.responseData.translatedText;
+  }));
+  return res.join(' ');
+}
+function showDict(text,src,tgt){
+  const o=$('out');o.textContent='';
+  translate(text,src,tgt).forEach(p=>{
+    if(p.u){const s=document.createElement('span');s.className='unk';s.textContent=p.t;o.appendChild(s)}
+    else o.appendChild(document.createTextNode(p.t));
+  });
+}
+async function run(){
+  const text=$('in').value.trim(),src=$('src').value,tgt=$('tgt').value,my=++seq,o=$('out');
+  if(!text){o.textContent='';return}
+  if(src===tgt){o.textContent=text;return}
+  o.textContent='…';
+  try{const r=await api(text,src,tgt);if(my===seq)o.textContent=r}
+  catch(e){
+    if(my!==seq)return;
+    if(L.includes(src)&&L.includes(tgt))showDict(text,src,tgt);
+    else o.textContent='Eroare: nu pot contacta serviciul de traducere (internet sau limită zilnică).';
+  }
+}
+const later=()=>{clearTimeout(timer);timer=setTimeout(run,500)};
+$('swap').onclick=()=>{const a=$('src').value;$('src').value=$('tgt').value;$('tgt').value=a;run()};
+$('in').addEventListener('input',later);
+$('src').addEventListener('change',run);
+$('tgt').addEventListener('change',run);
+run();
+</script>
+</body>
+</html>
