@@ -1,62 +1,372 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Traducător multilingv</title>
-<style>
-:root{--bg:#fcfcfd;--card:#fff;--fg:#0b0b12;--bd:#ebebf0;--mut:#8b8b99;--soft:#f6f6f9;--pill:#f1f1f6;--unk:#e5484d;--a1:#7c6cf6;--a2:#4cc3ff;--sh:0 1px 2px rgba(10,10,30,.04),0 16px 40px -12px rgba(10,10,30,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09090d;--card:#111117;--fg:#f4f4f8;--bd:#202029;--mut:#8a8a99;--soft:#15151c;--pill:#1d1d26;--unk:#ff6369;--a1:#9b8dff;--a2:#5ccfff;--sh:0 16px 40px -12px rgba(0,0,0,.7)}}
-:root[data-theme="dark"]{--bg:#09090d;--card:#111117;--fg:#f4f4f8;--bd:#202029;--mut:#8a8a99;--soft:#15151c;--pill:#1d1d26;--unk:#ff6369;--a1:#9b8dff;--a2:#5ccfff;--sh:0 16px 40px -12px rgba(0,0,0,.7)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
-main{max-width:1000px;margin:0 auto;padding:40px 16px 32px}
-h1{font-size:.95rem;font-weight:600;letter-spacing:-.01em;margin:0 4px 18px;display:flex;align-items:center;gap:8px}
-h1::before{content:"✦";font-size:1.05rem;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.cols{position:relative;display:grid;grid-template-columns:1fr;background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
-.cols::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);opacity:.7;z-index:2}
-@media (min-width:760px){.cols{grid-template-columns:1fr 1fr}.col+.col{border-left:1px solid var(--bd);border-top:0!important}}
-.col{display:flex;flex-direction:column;min-width:0;min-height:280px}
-.col+.col{background:var(--soft);border-top:1px solid var(--bd)}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 0}
-select{appearance:none;-webkit-appearance:none;border:0;background:var(--pill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239ca3af' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 12px center;background-size:10px;color:var(--fg);font:inherit;font-weight:550;font-size:.88rem;padding:8px 30px 8px 14px;border-radius:999px;cursor:pointer;max-width:70%}
-select:hover{filter:brightness(.97)}
-select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
-button{font:inherit;cursor:pointer;border:0;background:transparent;color:var(--mut);transition:transform .2s,background .15s,opacity .15s}
-#swap{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--bd);color:var(--fg);font-size:.95rem;flex:0 0 auto}
-#swap:hover{border-color:var(--a1)}
-@media (min-width:760px){#swap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}}
-textarea,#out{flex:1;display:block;width:100%;border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:1.35rem;line-height:1.45;letter-spacing:-.018em;padding:20px 22px;resize:none;min-height:190px}
-textarea::placeholder{color:var(--mut)}
-#out{white-space:pre-wrap}
-.foot{display:flex;justify-content:space-between;align-items:center;padding:0 14px 14px;font-size:.78rem;color:var(--mut)}
-.foot span{padding-left:8px}
-.foot button{font-size:.8rem;font-weight:550;padding:7px 12px;border-radius:999px}
-.foot button:hover{background:var(--pill);color:var(--fg)}
-#copy{background:var(--fg);color:var(--bg);font-weight:600;padding:8px 16px}
-#copy:hover{opacity:.85}
-.unk{color:var(--unk);text-decoration:underline dotted;text-underline-offset:4px}
-p{color:var(--mut);font-size:.74rem;margin:16px 6px 0}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traducător</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f3f1ec;
+      --bg-surface: #ffffff;
+      --bg-soft: #f9f8f5;
+      --border: #e2dfd7;
+      --border-strong: #cfc9bc;
+      --text-main: #18181b;
+      --text-muted: #686661;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lang-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:hover,
+    select:focus {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+    }
+
+    .swap-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swap-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: var(--text-main);
+      text-decoration: underline;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    .output-box {
+      min-height: 120px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: #fcfcfa;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .output-text {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .placeholder {
+      color: var(--text-muted);
+    }
+
+    .output-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .copy-btn {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>Traducător</h1>
-<div class="cols">
-<section class="col">
-<div class="head"><select id="src"></select><button id="swap" title="Inversează">⇄</button></div>
-<textarea id="in" placeholder="Scrie sau lipește textul…">Bună ziua, mă numesc Stefan. Îmi place jocuri video și curse auto.</textarea>
-<div class="foot"><span id="cnt"></span><button id="clear">Șterge</button></div>
-</section>
-<section class="col">
-<div class="head"><select id="tgt"></select></div>
-<div id="out"></div>
-<div class="foot"><span></span><button id="copy">Copiază</button></div>
-</section>
-</div>
-<p>41 de limbi prin MyMemory. Fără internet, pentru română, engleză, franceză și spaniolă se folosește dicționarul local; cuvintele necunoscute sunt subliniate.</p>
-</main>
+  <div class="container">
+    <div class="header">
+      <span class="dot"></span>
+      <h1>Traducător</h1>
+    </div>
+
+    <div class="card">
+      <div class="lang-row">
+        <select id="sourceLang">
+          <option value="fr" selected>Français</option>
+          <option value="ro">Română</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+        </select>
+
+        <button id="swapBtn" class="swap-btn" title="Inversează limbile">⇄</button>
+
+        <select id="targetLang">
+          <option value="ro" selected>Română</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+        </select>
+      </div>
+
+      <textarea id="sourceText" maxlength="1000" placeholder="Scrie sau lipește textul..."></textarea>
+
+      <div class="meta">
+        <span id="charCount">0 caractere</span>
+        <button id="clearBtn" class="clear-btn">Șterge</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="output-box">
+        <div id="outputText" class="output-text placeholder">Traducerea va apărea aici...</div>
+        <div class="output-actions">
+          <button id="copyBtn" class="copy-btn">Copiază</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      41 de limbi prin MyMemory • Fără internet pentru română, engleză...
+    </div>
+  </div>
+
+  <script>
+    const sourceLang = document.getElementById('sourceLang');
+    const targetLang = document.getElementById('targetLang');
+    const swapBtn = document.getElementById('swapBtn');
+    const sourceText = document.getElementById('sourceText');
+    const outputText = document.getElementById('outputText');
+    const charCount = document.getElementById('charCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    let timer;
+
+    async function translate() {
+      const q = sourceText.value.trim();
+      if (!q) {
+        outputText.textContent = 'Traducerea va apărea aici...';
+        outputText.classList.add('placeholder');
+        return;
+      }
+
+      if (sourceLang.value === targetLang.value) {
+        outputText.textContent = q;
+        outputText.classList.remove('placeholder');
+        return;
+      }
+
+      outputText.textContent = 'Se traduce...';
+      outputText.classList.add('placeholder');
+
+      try {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sourceLang.value}|${targetLang.value}`
+        );
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated) {
+          outputText.textContent = translated;
+          outputText.classList.remove('placeholder');
+        } else {
+          outputText.textContent = 'Nu s-a putut traduce.';
+        }
+      } catch {
+        outputText.textContent = 'Eroare de rețea.';
+      }
+    }
+
+    sourceText.addEventListener('input', () => {
+      charCount.textContent = `${sourceText.value.length} caractere`;
+      clearTimeout(timer);
+      timer = setTimeout(translate, 400);
+    });
+
+    sourceLang.addEventListener('change', translate);
+    targetLang.addEventListener('change', translate);
+
+    swapBtn.addEventListener('click', () => {
+      const tmp = sourceLang.value;
+      sourceLang.value = targetLang.value;
+      targetLang.value = tmp;
+      if (!outputText.classList.contains('placeholder')) {
+        sourceText.value = outputText.textContent;
+        charCount.textContent = `${sourceText.value.length} caractere`;
+        translate();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      sourceText.value = '';
+      charCount.textContent = '0 caractere';
+      outputText.textContent = 'Traducerea va apărea aici...';
+      outputText.classList.add('placeholder');
+    });
+
+    copyBtn.addEventListener('click', () => {
+      if (outputText.classList.contains('placeholder')) return;
+      navigator.clipboard.writeText(outputText.textContent);
+      copyBtn.textContent = 'Copiat!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copiază';
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
 <script>
 const L=['ro','en','fr','es'];
 const LANGS={ro:'Română',en:'English',fr:'Français',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',cs:'Čeština',sk:'Slovenčina',hu:'Magyar',bg:'Български',el:'Ελληνικά',ru:'Русский',uk:'Українська',sr:'Српски',hr:'Hrvatski',sl:'Slovenščina',tr:'Türkçe',sv:'Svenska',da:'Dansk',nb:'Norsk',fi:'Suomi',et:'Eesti',lv:'Latviešu',lt:'Lietuvių',ar:'العربية',he:'עברית',fa:'فارسی',hi:'हिन्दी',bn:'বাংলা',th:'ไทย',vi:'Tiếng Việt',id:'Bahasa Indonesia',ms:'Bahasa Melayu',ja:'日本語',ko:'한국어','zh-CN':'中文',sq:'Shqip',ca:'Català'};
